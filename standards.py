@@ -37,4 +37,12 @@ offerings = {
             "Tonic Triad Sequences": {"Weight": 14/17, "items": ["C Major", "G Major", "A Minor"]},
         },
     },
+    "P1": {
+        "name": "Level 1 Piano",
+        "sections": {
+            "Two-Octave Scales": {"Weight": 12/23, "items": ["C Major", "A Natural Minor", "A Harmonic Minor", "G Major", "E Natural Minor", "E Harmonic Minor", "F Major", "D Natural Minor", "D Harmonic Minor", "C Major Contrary Motion"]},
+            "Chromatic Scale": {"Weight": 12/23, "items": ["Starting on C"]},
+            "Tonic Triad Sequences": {"Weight": 24/23, "items": ["C Major", "A Minor", "G Major", "E Minor", "F Major", "D Minor"]},
+        },
+    },
 }
