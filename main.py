@@ -73,7 +73,7 @@ def print_summary(student, exam, results):
     for section in offerings[exam]["sections"]:
         current = offerings[exam]["sections"][section]
         section_max = current["Weight"] * len(current["items"])
-        print(f"{section}:          {round(results[section], 2)} / {section_max}")
+        print(f"{section}:          {round(results[section], 2)} / {round(section_max, 2)}")
         max_total = max_total + section_max
     print(f"Total:          {round(total, 2)} / {round(max_total, 2)} ({round(100*total/max_total, 2)}%)")
 
