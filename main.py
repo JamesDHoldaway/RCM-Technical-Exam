@@ -33,16 +33,18 @@ def preview_exam(exam):
         ready = input("Answer not accepted try again ")
 
 
-def get_score(item):
+def get_number(prompt, low, high):
     while True:
         try:
-            score = int(input("Score 0-5 entered as a number: "))
-            if score > 5 or score < 0:
-                print("Invalid score! Try again ")
-                continue
-            return score
+            value = float(input(prompt))
         except ValueError:
-            print(f"Please enter a valid score 0-5 for {item}: ")
+            print(f"Please enter a valid score {low} - {high}: ")
+            continue
+
+        if low <= value <= high:
+            return value
+
+        print(f"Out of range. Please enter a number from {low} to {high}.")
 
 
 def run_exam(exam):
@@ -56,7 +58,7 @@ def run_exam(exam):
 
         for item in current["items"]:
             print(item, " - Section Score: ", round(section_total, 2), " Total Score: ", round(total, 2))
-            score = get_score(item)
+            score = get_number(f"{item} score (0-5): ", 0, 5)
             section_total = section_total + current["Weight"]*score/5
 
         total = total + section_total
