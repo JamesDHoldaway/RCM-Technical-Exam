@@ -1,8 +1,47 @@
 from standards import offerings
 
 
+def get_number(prompt, low, high):
+    while True:
+        try:
+            value = float(input(prompt))
+        except ValueError:
+            print(f"Please enter a valid score {low} - {high}: ")
+            continue
+
+        if low <= value <= high:
+            return value
+
+        print(f"Out of range. Please enter a number from {low} to {high}.")
+
+
 def get_name():
     return input("\nBefore we begin who is being assessed today? (data is not stored): ")
+
+
+def choose_exam_type(student):
+    options = {
+        "technical": ["1.", "1", "one", "tech", "technical", "technical skills", "technical skills only"],
+        "repertoire": ["2.", "2", "two", "rep", "repertoire", "repertoire only"],
+        "both": ["3.", "3", "three", "both", "technical skills and repertoire", "technical skills & repertoire", "repertoire and technical skills", "repertoire & technical skills"],
+    }
+
+    lookup = {}
+    for exam_type, answers in options.items():
+        for answer in answers:
+            lookup[answer] = exam_type
+
+    print("\nExam Types")
+    print("1. Technical Skills Only")
+    print("2. Repertoire Only")
+    print("3. Technical Skills & Repertoire")
+
+    choice = input(f"\nWhich kind of mock exam is {student} taking today? ").strip().lower()
+    while choice not in lookup:
+        print("Exam type not recognized")
+        choice = input("Please try again: ").strip().lower()
+
+    return lookup[choice]
 
 
 def choose_exam(student):
@@ -31,20 +70,6 @@ def preview_exam(exam):
     ready = input(f"\nType READY when you are ready to begin with section 1: {list(offerings[exam]["sections"])[0]} ")
     while ready != "READY":
         ready = input("Answer not accepted try again ")
-
-
-def get_number(prompt, low, high):
-    while True:
-        try:
-            value = float(input(prompt))
-        except ValueError:
-            print(f"Please enter a valid score {low} - {high}: ")
-            continue
-
-        if low <= value <= high:
-            return value
-
-        print(f"Out of range. Please enter a number from {low} to {high}.")
 
 
 def run_exam(exam):
@@ -83,7 +108,13 @@ def print_summary(student, exam, results):
 if __name__ == "__main__":
     print("Hello instructor! \nThanks for using this project to assess your student's readiness for their RCM examination. ")
     student = get_name()
-    exam = choose_exam(student)
-    preview_exam(exam)
-    results = run_exam(exam)
-    print_summary(student, exam, results)
+    exam_type = choose_exam_type(student)
+
+    if exam_type in ("repertoire", "both"):
+        print("\nRepertoire section coming soon")
+
+    if exam_type in ("technical", "both"):
+        exam = choose_exam(student)
+        preview_exam(exam)
+        results = run_exam(exam)
+        print_summary(student, exam, results)
