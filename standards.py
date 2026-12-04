@@ -76,3 +76,67 @@ offerings = {
         },
     },
 }
+
+
+comment_codes = {
+    "Accuracy": {
+        "mn": "Missed note",
+        "wn": "Wrong note",
+        "wr": "Wrong rhythm",
+        "ur": "Uneven rhythm",
+        "hs": "Hesitation",
+        "st": "Stopped / restarted",
+        "ga": "Good accuracy",
+    },
+    "Tempo & Pulse": {
+        "ts": "Tempo too slow",
+        "tf": "Tempo too fast",
+        "ru": "Rushing",
+        "dr": "Dragging",
+        "sp": "Unsteady pulse",
+        "gt": "Good, steady tempo",
+    },
+    "Dynamics": {
+        "nd": "Missed dynamic marking",
+        "fd": "Flat dynamics (little contrast)",
+        "cr": "Crescendo/diminuendo not shaped",
+        "gd": "Good dynamics",
+    },
+    "Articulation & Touch": {
+        "ar": "Articulation not observed",
+        "ls": "Legato/staccato unclear",
+        "ac": "Missed accent",
+        "gr": "Good articulation",
+    },
+    "Phrasing & Musicality": {
+        "ph": "Phrase not shaped",
+        "bp": "Broken phrase",
+        "rt": "Ritardando/fermata missed",
+        "gp": "Good phrasing",
+        "gm": "Musical / expressive moment",
+    },
+    "Tone & Technique": {
+        "bl": "Unbalanced (melody covered by accompaniment)",
+        "tx": "Tension / posture issue",
+        "gn": "Good tone",
+    },
+    "Piano": {
+        "pd": "Pedal blurred / mistimed",
+    },
+    "Guitar": {
+        "bz": "Buzzed or muted note",
+        "fs": "Squeaky or noisy shift",
+        "rh": "Right-hand fingering (p-i-m-a) slip",
+    },
+    "Voice": {
+        "pi": "Pitch / intonation issue",
+        "br": "Breath in the wrong place",
+        "dc": "Unclear diction",
+    },
+    "Memory & Presentation": {
+        "ms": "Memory slip",
+        "lk": "Looked at the music",
+        "gc": "Confident presentation",
+        "rc": "Strong recovery after a slip",
+    },
+}

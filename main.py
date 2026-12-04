@@ -1,4 +1,4 @@
-from standards import offerings
+from standards import offerings, comment_codes
 
 
 def get_number(prompt, low, high):
@@ -81,9 +81,28 @@ def get_yes_no(prompt):
 
 
 def get_comments(title):
-    # TODO (James): comment loop - type codes while the piece is played, 'done' to finish.
-    # Return a list of the comments collected for this piece.
-    return []
+    print(f"\n--- Comments: {title} ---")
+    lookup = {}
+    for category, codes in comment_codes.items():
+        print(f"{category}: " + ", ".join(f"{code}={desc}" for code, desc in codes.items()))
+        lookup.update(codes)
+
+    comments = []
+    prompt = "Comment code ('undo' to remove last, 'done' to finish): "
+    code = input(prompt).strip().lower()
+    while code != "done":
+        if code == "undo":
+            if comments:
+                print(f"Removed: {comments.pop()}")
+            else:
+                print("Nothing to undo")
+        elif code in lookup:
+            comments.append(lookup[code])
+        else:
+            print("Code not recognized")
+        code = input(prompt).strip().lower()
+
+    return comments
 
 
 def run_repertoire(student, exam):
