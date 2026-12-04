@@ -53,7 +53,7 @@ def choose_exam(student):
     for key in offerings:
         lookup[key.lower()] = key
 
-    choice = input(f"\nWhich technical exam would {student} like to take? ")
+    choice = input(f"\nWhich exam level is {student} preparing for? ")
     while choice.strip().lower() not in lookup:
         print("Exam doesn't match offerings")
         choice = input("Please try again: ")
@@ -70,6 +70,43 @@ def preview_exam(exam):
     ready = input(f"\nType READY when you are ready to begin with section 1: {list(offerings[exam]["sections"])[0]} ")
     while ready != "READY":
         ready = input("Answer not accepted try again ")
+
+
+def get_yes_no(prompt):
+    answers = {"y": True, "yes": True, "n": False, "no": False}
+    choice = input(prompt).strip().lower()
+    while choice not in answers:
+        choice = input("Please answer y or n: ").strip().lower()
+    return answers[choice]
+
+
+def get_comments(title):
+    # TODO (James): comment loop - type codes while the piece is played, 'done' to finish.
+    # Return a list of the comments collected for this piece.
+    return []
+
+
+def run_repertoire(student, exam):
+    pieces = offerings[exam]["repertoire"]
+    results = []
+
+    print(f"\n--- Repertoire: {len(pieces)} piece(s) ---")
+    for num, piece in enumerate(pieces, start=1):
+        print(f"\nPiece {num}/{len(pieces)} - {piece['label']}")
+        title = input("Title: ").strip()
+        memorized = get_yes_no(f"Is {student} performing this from memory? (y/n): ")
+        comments = get_comments(title)
+
+        results.append({
+            "label": piece["label"],
+            "title": title,
+            "memorized": memorized,
+            "memory_earned": piece["memory_points"] if memorized else 0,
+            "memory_possible": piece["memory_points"],
+            "comments": comments,
+        })
+
+    return results
 
 
 def run_exam(exam):
@@ -109,12 +146,13 @@ if __name__ == "__main__":
     print("Hello instructor! \nThanks for using this project to assess your student's readiness for their RCM examination. ")
     student = get_name()
     exam_type = choose_exam_type(student)
+    exam = choose_exam(student)
 
     if exam_type in ("repertoire", "both"):
-        print("\nRepertoire section coming soon")
+        repertoire_results = run_repertoire(student, exam)
+        print(repertoire_results)  # temporary until the repertoire summary is built
 
     if exam_type in ("technical", "both"):
-        exam = choose_exam(student)
         preview_exam(exam)
         results = run_exam(exam)
         print_summary(student, exam, results)
