@@ -1,3 +1,5 @@
+from collections import Counter
+
 from standards import offerings, comment_codes
 
 
@@ -122,6 +124,7 @@ def run_repertoire(student, exam):
         title = input("Title: ").strip()
         memorized = get_yes_no(f"Is {student} performing this from memory? (y/n): ")
         comments = get_comments(title, offerings[exam]["instrument"])
+        rating = get_number(f"Rating for {title} (0-10): ", 0, 10)
 
         results.append({
             "label": piece["label"],
@@ -130,6 +133,9 @@ def run_repertoire(student, exam):
             "memory_earned": piece["memory_points"] if memorized else 0,
             "memory_possible": piece["memory_points"],
             "comments": comments,
+            "rating": rating,
+            "points_earned": rating / 10 * piece["points"],
+            "points_possible": piece["points"],
         })
 
     return results
@@ -167,6 +173,52 @@ def print_summary(student, exam, results):
         max_total = max_total + section_max
     print(f"Total:          {round(total, 2)} / {round(max_total, 2)} ({round(100*total/max_total, 2)}%)")
 
+    return total, max_total
+
+
+def get_standing(percent):
+    if percent >= 90:
+        return "First Class Honours with Distinction"
+    if percent >= 80:
+        return "First Class Honours"
+    if percent >= 70:
+        return "Honours"
+    if percent >= 60:
+        return "Pass"
+    return "Not yet ready"
+
+
+def print_repertoire_summary(student, exam, results):
+    print(f"\n--- Repertoire Results for {student}: {offerings[exam]['name']} ---")
+
+    for piece in results:
+        memory = "memorized" if piece["memorized"] else "not memorized"
+        print(f"\n{piece['label']}: {piece['title']} ({memory})")
+        print(f"   Rating: {piece['rating']:g} / 10  ->  {piece['points_earned']:.2f} / {piece['points_possible']:g} pts")
+        if piece["comments"]:
+            for comment, count in Counter(piece["comments"]).items():
+                print(f"   - {comment} x{count}")
+        else:
+            print("   - No comments")
+
+    pieces_earned = sum(piece["points_earned"] for piece in results)
+    pieces_possible = sum(piece["points_possible"] for piece in results)
+    memory_earned = sum(piece["memory_earned"] for piece in results)
+    memory_possible = sum(piece["memory_possible"] for piece in results)
+
+    print(f"\nPieces:          {pieces_earned:.2f} / {pieces_possible:g}")
+    if memory_possible:
+        print(f"Memory:          {memory_earned:g} / {memory_possible:g}")
+
+    return pieces_earned + memory_earned, pieces_possible + memory_possible
+
+
+def print_final_report(student, earned, possible):
+    percent = 100 * earned / possible
+    print(f"\n=== Final Report for {student} ===")
+    print(f"Estimated mark:  {earned:.2f} / {possible:g} ({percent:.1f}%)")
+    print(f"RCM standing:    {get_standing(percent)}")
+
 
 if __name__ == "__main__":
     print("Hello instructor! \nThanks for using this project to assess your student's readiness for their RCM examination. ")
@@ -174,11 +226,21 @@ if __name__ == "__main__":
     exam_type = choose_exam_type(student)
     exam = choose_exam(student)
 
-    if exam_type in ("repertoire", "both"):
-        repertoire_results = run_repertoire(student, exam)
-        print(repertoire_results)  # temporary until the repertoire summary is built
+    earned = 0
+    possible = 0
 
     if exam_type in ("technical", "both"):
         preview_exam(exam)
         results = run_exam(exam)
-        print_summary(student, exam, results)
+        tech_earned, tech_possible = print_summary(student, exam, results)
+        earned += tech_earned
+        possible += tech_possible
+
+    if exam_type in ("repertoire", "both"):
+        repertoire_results = run_repertoire(student, exam)
+        rep_earned, rep_possible = print_repertoire_summary(student, exam, repertoire_results)
+        earned += rep_earned
+        possible += rep_possible
+
+    if exam_type in ("repertoire", "both"):
+        print_final_report(student, earned, possible)
