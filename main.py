@@ -80,12 +80,19 @@ def get_yes_no(prompt):
     return answers[choice]
 
 
-def get_comments(title):
+def get_comments(title, instrument):
+    instrument_categories = ("Piano", "Guitar", "Voice")
+
     print(f"\n--- Comments: {title} ---")
     lookup = {}
     for category, codes in comment_codes.items():
-        print(f"{category}: " + ", ".join(f"{code}={desc}" for code, desc in codes.items()))
+        if category in instrument_categories and category != instrument:
+            continue
+        print(f"\n{category}")
+        for code, desc in codes.items():
+            print(f"  - {code}: {desc}")
         lookup.update(codes)
+    print()
 
     comments = []
     prompt = "Comment code ('undo' to remove last, 'done' to finish): "
@@ -114,7 +121,7 @@ def run_repertoire(student, exam):
         print(f"\nPiece {num}/{len(pieces)} - {piece['label']}")
         title = input("Title: ").strip()
         memorized = get_yes_no(f"Is {student} performing this from memory? (y/n): ")
-        comments = get_comments(title)
+        comments = get_comments(title, offerings[exam]["instrument"])
 
         results.append({
             "label": piece["label"],

@@ -1,6 +1,7 @@
 offerings = {
     "CGprep": {
         "name": "Preparatory Classical Guitar",
+        "instrument": "Guitar",
         "repertoire": [
             {"label": "Selection 1", "points": 25, "memory_points": 3},
             {"label": "Selection 2", "points": 25, "memory_points": 3},
@@ -14,6 +15,7 @@ offerings = {
     },
     "CG1": {
         "name": "Level 1 Classical Guitar",
+        "instrument": "Guitar",
         "repertoire": [
             {"label": "Selection 1", "points": 25, "memory_points": 3},
             {"label": "Selection 2", "points": 25, "memory_points": 3},
@@ -28,6 +30,7 @@ offerings = {
     },
     "Vprep": {
         "name": "Preparatory Voice",
+        "instrument": "Voice",
         "repertoire": [
             {"label": "Selection 1", "points": 35, "memory_points": 0},
             {"label": "Selection 2", "points": 35, "memory_points": 0},
@@ -38,6 +41,7 @@ offerings = {
     },
     "PprepA": {
         "name": "Preparatory A Piano",
+        "instrument": "Piano",
         "repertoire": [
             {"label": "Selection 1", "points": 20, "memory_points": 2},
             {"label": "Selection 2", "points": 20, "memory_points": 2},
@@ -50,6 +54,7 @@ offerings = {
     },
     "PprepB": {
         "name": "Preparatory B Piano",
+        "instrument": "Piano",
         "repertoire": [
             {"label": "Selection 1", "points": 20, "memory_points": 2},
             {"label": "Selection 2", "points": 20, "memory_points": 2},
@@ -63,6 +68,7 @@ offerings = {
     },
     "P1": {
         "name": "Level 1 Piano",
+        "instrument": "Piano",
         "repertoire": [
             {"label": "List A - Baroque & Classical", "points": 16, "memory_points": 2},
             {"label": "List B - Romantic, 20th & 21st Century", "points": 18, "memory_points": 2},
