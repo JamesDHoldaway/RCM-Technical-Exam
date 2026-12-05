@@ -73,8 +73,8 @@ def preview_exam(exam):
         print(f"{num}. {section} - {len(offerings[exam]["sections"][section]["items"])} items")
 
     ready = input(f"\nType READY when you are ready to begin with section 1: {list(offerings[exam]["sections"])[0]} ")
-    while ready != "READY":
-        ready = input("Answer not accepted try again ")
+    while ready.strip().lower() != "ready":
+        ready = input("Type READY to begin: ")
 
 
 def get_yes_no(prompt):
