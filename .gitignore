@@ -1,2 +1,5 @@
 __pycache__
 .DS_Store
+
+# Student mock exam results (personal data - kept off GitHub)
+results/

@@ -1,4 +1,7 @@
+import json
 from collections import Counter
+from datetime import datetime
+from pathlib import Path
 
 from standards import offerings, comment_codes
 
@@ -18,7 +21,7 @@ def get_number(prompt, low, high):
 
 
 def get_name():
-    return input("\nBefore we begin who is being assessed today? (data is not stored): ")
+    return input("\nBefore we begin who is being assessed today? ").strip()
 
 
 def choose_exam_type(student):
@@ -220,19 +223,65 @@ def print_final_report(student, earned, possible):
     print(f"RCM standing:    {get_standing(percent)}")
 
 
+RESULTS_DIR = Path(__file__).parent / "results"
+
+
+def student_folder_name(student):
+    return "_".join(student.lower().split())
+
+
+def save_results(student, exam, exam_type, technical_results, repertoire_results, earned, possible):
+    now = datetime.now()
+    record = {
+        "student": student,
+        "date": now.strftime("%Y-%m-%d"),
+        "time": now.strftime("%H:%M"),
+        "exam": exam,
+        "exam_name": offerings[exam]["name"],
+        "exam_type": exam_type,
+        "earned": round(earned, 2),
+        "possible": possible,
+        "percent": round(100 * earned / possible, 1),
+        "standing": get_standing(100 * earned / possible),
+    }
+
+    if technical_results is not None:
+        record["technical"] = {}
+        for section, score in technical_results.items():
+            current = offerings[exam]["sections"][section]
+            record["technical"][section] = {
+                "earned": round(score, 2),
+                "possible": round(current["Weight"] * len(current["items"]), 2),
+            }
+
+    if repertoire_results is not None:
+        record["repertoire"] = repertoire_results
+
+    folder = RESULTS_DIR / student_folder_name(student)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{now.strftime('%Y-%m-%d_%H%M')}.json"
+    with open(path, "w") as file:
+        json.dump(record, file, indent=2)
+
+    print(f"\nResults saved to {path.relative_to(Path(__file__).parent)}")
+
+
 if __name__ == "__main__":
     print("Hello instructor! \nThanks for using this project to assess your student's readiness for their RCM examination. ")
     student = get_name()
+    save = get_yes_no(f"Save {student}'s results on this computer? (y/n): ")
     exam_type = choose_exam_type(student)
     exam = choose_exam(student)
 
     earned = 0
     possible = 0
+    technical_results = None
+    repertoire_results = None
 
     if exam_type in ("technical", "both"):
         preview_exam(exam)
-        results = run_exam(exam)
-        tech_earned, tech_possible = print_summary(student, exam, results)
+        technical_results = run_exam(exam)
+        tech_earned, tech_possible = print_summary(student, exam, technical_results)
         earned += tech_earned
         possible += tech_possible
 
@@ -241,6 +290,9 @@ if __name__ == "__main__":
         rep_earned, rep_possible = print_repertoire_summary(student, exam, repertoire_results)
         earned += rep_earned
         possible += rep_possible
-
-    if exam_type in ("repertoire", "both"):
         print_final_report(student, earned, possible)
+
+    if save:
+        save_results(student, exam, exam_type, technical_results, repertoire_results, earned, possible)
+    else:
+        print("\nResults not saved")
