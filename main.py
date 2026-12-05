@@ -20,8 +20,65 @@ def get_number(prompt, low, high):
         print(f"Out of range. Please enter a number from {low} to {high}.")
 
 
+RESULTS_DIR = Path(__file__).parent / "results"
+
+
+def student_folder_name(student):
+    return "_".join(student.lower().split())
+
+
+def result_files(student):
+    folder = RESULTS_DIR / student_folder_name(student)
+    if not folder.is_dir():
+        return []
+    return sorted(folder.glob("*.json"))
+
+
+def load_result(path):
+    with open(path) as file:
+        return json.load(file)
+
+
+def saved_students():
+    if not RESULTS_DIR.is_dir():
+        return []
+    students = []
+    for folder in sorted(RESULTS_DIR.iterdir()):
+        files = sorted(folder.glob("*.json")) if folder.is_dir() else []
+        if files:
+            students.append(load_result(files[-1])["student"])
+    return students
+
+
+def latest_repertoire_result(student, exam):
+    for path in reversed(result_files(student)):
+        record = load_result(path)
+        if record["exam"] == exam and "repertoire" in record:
+            return record
+    return None
+
+
 def get_name():
-    return input("\nBefore we begin who is being assessed today? ").strip()
+    students = saved_students()
+    if students:
+        print("\nSaved students:")
+        for num, name in enumerate(students, start=1):
+            print(f"{num}. {name}")
+        prompt = "\nWho is being assessed today? (number or new name): "
+    else:
+        prompt = "\nBefore we begin who is being assessed today? "
+
+    choice = input(prompt).strip()
+    while not choice or (choice.isdigit() and not 1 <= int(choice) <= len(students)):
+        choice = input("Please enter a listed number or a name: ").strip()
+
+    if choice.isdigit():
+        return students[int(choice) - 1]
+
+    for name in students:
+        if student_folder_name(name) == student_folder_name(choice):
+            return name
+    return choice
 
 
 def choose_exam_type(student):
@@ -117,14 +174,31 @@ def get_comments(title, instrument):
     return comments
 
 
+def get_title(previous_title):
+    if previous_title:
+        title = input(f"Title [{previous_title}]: ").strip()
+        return title if title else previous_title
+
+    title = input("Title: ").strip()
+    while not title:
+        title = input("Please enter a title: ").strip()
+    return title
+
+
 def run_repertoire(student, exam):
     pieces = offerings[exam]["repertoire"]
     results = []
 
+    previous = latest_repertoire_result(student, exam)
+    previous_titles = {}
+    if previous:
+        for piece in previous["repertoire"]:
+            previous_titles[piece["label"]] = piece["title"]
+
     print(f"\n--- Repertoire: {len(pieces)} piece(s) ---")
     for num, piece in enumerate(pieces, start=1):
         print(f"\nPiece {num}/{len(pieces)} - {piece['label']}")
-        title = input("Title: ").strip()
+        title = get_title(previous_titles.get(piece["label"]))
         memorized = get_yes_no(f"Is {student} performing this from memory? (y/n): ")
         comments = get_comments(title, offerings[exam]["instrument"])
         rating = get_number(f"Rating for {title} (0-10): ", 0, 10)
@@ -221,13 +295,6 @@ def print_final_report(student, earned, possible):
     print(f"\n=== Final Report for {student} ===")
     print(f"Estimated mark:  {earned:.2f} / {possible:g} ({percent:.1f}%)")
     print(f"RCM standing:    {get_standing(percent)}")
-
-
-RESULTS_DIR = Path(__file__).parent / "results"
-
-
-def student_folder_name(student):
-    return "_".join(student.lower().split())
 
 
 def save_results(student, exam, exam_type, technical_results, repertoire_results, earned, possible):
